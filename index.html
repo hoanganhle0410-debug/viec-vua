@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F2E8">
+<title>Việc của tôi · VỪA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@500;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <main id="view" aria-live="polite"></main>
+  <button id="fab" class="fab" aria-label="Thêm việc mới">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+  <nav id="tabs" class="tabs" aria-label="Nhóm việc"></nav>
+</div>
+
+<dialog id="editor" class="sheet">
+  <form id="editForm" method="dialog">
+    <header class="sheet-head">
+      <h2 id="editTitle">Việc mới</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Đóng">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <label class="field">
+      <span>Tên việc</span>
+      <input name="title" required maxlength="120" autocomplete="off" placeholder="VD: Đặt nhân xanh">
+    </label>
+
+    <fieldset class="field">
+      <legend>Nhóm</legend>
+      <div class="chips" id="groupChips"></div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>Mức khẩn</legend>
+      <div class="chips" id="levelChips"></div>
+    </fieldset>
+
+    <div class="row2">
+      <label class="field">
+        <span>Hạn (ngày)</span>
+        <input type="date" name="due">
+      </label>
+      <label class="field">
+        <span>Giờ nhắc</span>
+        <input type="time" name="time">
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Lặp lại</span>
+      <select name="repeat">
+        <option value="">Không lặp</option>
+        <option value="daily">Mỗi ngày</option>
+        <option value="weekly">Mỗi tuần</option>
+        <option value="monthly">Mỗi tháng</option>
+        <option value="yearly">Mỗi năm</option>
+      </select>
+    </label>
+
+    <fieldset class="field">
+      <legend>Việc nhỏ</legend>
+      <ul class="subs-edit" id="subsEdit"></ul>
+      <div class="sub-add">
+        <label class="sr" for="newSub">Thêm việc nhỏ</label>
+        <input id="newSub" placeholder="+ Thêm việc nhỏ" autocomplete="off">
+        <button type="button" id="addSubBtn" class="link-btn">Thêm</button>
+      </div>
+    </fieldset>
+
+    <label class="field">
+      <span>Ghi chú</span>
+      <textarea name="note" rows="2"></textarea>
+    </label>
+
+    <footer class="sheet-foot">
+      <button type="button" id="deleteBtn" class="danger-btn">Xoá việc</button>
+      <button type="submit" class="primary-btn">Lưu</button>
+    </footer>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>
