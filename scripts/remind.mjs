@@ -25,10 +25,12 @@ async function main() {
   let sent = 0;
   for (const u of users) sent += await forUser(u);
   console.log(`Xong. Người dùng: ${users.length}, đã gửi: ${sent}`);
+  if (process.env.SEND_TEST === 'true' && !sent) { console.error('Gửi thử thất bại: chưa có máy nào bật nhắc.'); process.exit(1); }
 }
 
 async function forUser(uref) {
   const devs = await uref.collection('devices').get();
+  console.log(`Số máy đã bật nhắc: ${devs.size}`);
   if (devs.empty) return 0;
   const tokens = devs.docs.map((d) => ({ ref: d.ref, token: d.data().token })).filter((x) => x.token);
   const metaRef = uref.collection('meta').doc('remind');
@@ -37,6 +39,7 @@ async function forUser(uref) {
   const tasks = (await uref.collection('tasks').get()).docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => !t.done);
 
   const { msgs, newSent } = plan(tasks, meta, Date.now());
+  if (process.env.SEND_TEST === 'true') msgs.unshift({ title: 'VỪA · Gửi thử', body: `Nhắc việc đã chạy. Đang có ${tasks.length} việc chưa xong.`, tag: 'test' });
   return await deliver(tokens, msgs, metaRef, meta, done, newSent);
 }
 
