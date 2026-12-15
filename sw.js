@@ -1,5 +1,5 @@
 // Lưu sẵn app để mở được cả khi mất mạng.
-const CACHE = 'vua-viec-v6';
+const CACHE = 'vua-viec-v7';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'sync.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -21,4 +21,21 @@ self.addEventListener('fetch', (e) => {
       return res;
     }).catch(() => caches.match(e.request).then((r) => r || caches.match('index.html')))
   );
+});
+
+// Nhắc việc gửi từ máy chủ (FCM). Tin chỉ có data: { title, body, tag }.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { const j = e.data ? e.data.json() : {}; d = j.data || j; } catch (_) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'VỪA · Nhắc việc', {
+    body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag,
+    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './' },
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+    const c = cs.find((x) => x.url.startsWith(self.registration.scope));
+    return c ? c.focus() : self.clients.openWindow('./');
+  }));
 });

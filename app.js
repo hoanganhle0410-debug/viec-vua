@@ -171,15 +171,21 @@ const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 const HOUSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>';
 const CLIP = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>';
 const NOTE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg>';
+const BELL = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>';
 const pill = (lv) => `<span class="pill" style="background:${LEVELS[lv].bg};color:${LEVELS[lv].fg}">${LEVELS[lv].label}</span>`;
 
-const cloud = { on: false, user: null, sync: 'off', msg: '' };
+const cloud = { on: false, user: null, sync: 'off', msg: '', push: '' };
 window.VUA = {
   Store, Files, localFiles: Files,
   startCloud() { cloud.on = true; render(); },
   setUser(u) { cloud.user = u; render(); },
+  setPush(st) { cloud.push = st; render(); },
   setSync(st, msg = '') { cloud.sync = st; cloud.msg = msg; const el = document.querySelector('.sync'); if (el) { el.className = 'sync ' + st; el.querySelector('b').textContent = syncText(); } },
 };
+const PUSH_TXT = { off: 'Bật nhắc việc trên máy này', on: 'Nhắc việc: đang bật', denied: 'Nhắc việc bị chặn. Mở cài đặt trang để cho phép thông báo.', unsupported: 'Trình duyệt này không nhận được nhắc việc. Dùng Chrome.', busy: 'Đang bật nhắc việc…' };
+const pushHtml = () => !cloud.push ? '' : cloud.push === 'off'
+  ? `<button class="push-btn" data-act="pushOn">${BELL} ${PUSH_TXT.off}</button>`
+  : `<div class="push-note ${cloud.push}">${BELL} ${PUSH_TXT[cloud.push]}${cloud.push === 'on' ? ' · <button class="link-btn" style="padding:0;min-height:0;font-size:11px" data-act="pushTest">Gửi thử</button>' : ''}</div>`;
 const syncText = () => cloud.msg || (cloud.sync === 'on' ? 'Đã đồng bộ' : 'Đang chờ mạng, đã lưu trên máy');
 
 function render() {
@@ -265,7 +271,7 @@ function renderHome() {
         </div>
       </div>
     </header>
-    ${cloud.user ? `<div class="sync ${cloud.sync}"><i></i><b style="font-weight:400">${syncText()}</b> · ${esc(cloud.user.email)} · <button class="link-btn" style="padding:0;min-height:0;font-size:11px" data-act="logout">Đăng xuất</button></div>` : ''}
+    ${cloud.user ? `<div class="sync ${cloud.sync}"><i></i><b style="font-weight:400">${syncText()}</b> · ${esc(cloud.user.email)} · <button class="link-btn" style="padding:0;min-height:0;font-size:11px" data-act="logout">Đăng xuất</button></div>${pushHtml()}` : ''}
     <div class="dow"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
     <div class="grid">${cells}</div>
     ${statsHtml()}
@@ -370,6 +376,8 @@ document.addEventListener('click', (ev) => {
   else if (d.act === 'toggleDone') { state.showDone = !state.showDone; render(); }
   else if (d.act === 'login') window.VUA.login?.().catch((e) => toast('Đăng nhập lỗi: ' + (e.code || e.message)));
   else if (d.act === 'logout') window.VUA.logout?.();
+  else if (d.act === 'pushOn') window.VUA.pushOn?.().catch((e) => { console.error(e); toast('Chưa bật được nhắc: ' + (e.code || e.message)); });
+  else if (d.act === 'pushTest') window.VUA.pushTest?.();
   else if (d.open) openEditor(Store.get(d.open));
   else if (d.opensub) { const [tid, sid] = d.opensub.split(':'); const t = Store.get(tid); openSubEditor(t, t.subs.find((s) => s.id === sid), 'store'); }
   else if (d.newsub) openSubEditor(Store.get(d.newsub), null, 'store');

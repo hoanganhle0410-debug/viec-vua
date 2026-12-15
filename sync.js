@@ -58,7 +58,40 @@ async function start() {
       window.VUA.setSync(snap.metadata.hasPendingWrites || snap.metadata.fromCache ? 'off' : 'on');
     }, (err) => { console.error(err); window.VUA.setSync('off', 'Lỗi đồng bộ'); });
     window.VUA.setUser({ name: user.displayName, email: user.email });
+    setupPush(app, db, user).catch((e) => { console.error(e); window.VUA.setPush('unsupported'); });
   });
+}
+
+// Nhắc việc: xin quyền thông báo, lấy mã máy (FCM token), lưu ở users/{uid}/devices/{token}.
+// Máy chủ nhỏ (GitHub Actions) đọc mã này để gửi nhắc.
+async function setupPush(app, db, user) {
+  const { getMessaging, getToken, isSupported } = await import(`${CDN}/firebase-messaging.js`);
+  const { doc, setDoc } = await import(`${CDN}/firebase-firestore.js`);
+  if (!('serviceWorker' in navigator) || !('Notification' in window) || !(await isSupported())) { window.VUA.setPush('unsupported'); return; }
+  const msg = getMessaging(app);
+  const save = async () => {
+    const reg = await navigator.serviceWorker.ready;
+    const token = await getToken(msg, { serviceWorkerRegistration: reg });
+    if (!token) throw new Error('Không lấy được mã máy');
+    await setDoc(doc(db, 'users', user.uid, 'devices', token.slice(-40)), {
+      token, ua: navigator.userAgent.slice(0, 200), at: Date.now(),
+    });
+    return token;
+  };
+  window.VUA.pushOn = async () => {
+    window.VUA.setPush('busy');
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') { window.VUA.setPush(p === 'denied' ? 'denied' : 'off'); return; }
+    await save();
+    window.VUA.setPush('on');
+  };
+  window.VUA.pushTest = async () => {
+    const reg = await navigator.serviceWorker.ready;
+    reg.showNotification('VỪA · Gửi thử', { body: 'Thông báo hiện được trên máy này.', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'test' });
+  };
+  const perm = Notification.permission;
+  if (perm === 'granted') { await save().catch(console.error); window.VUA.setPush('on'); }
+  else window.VUA.setPush(perm === 'denied' ? 'denied' : 'off');
 }
 
 function clean(t) { const o = { ...t }; delete o._synced; return JSON.parse(JSON.stringify(o)); }

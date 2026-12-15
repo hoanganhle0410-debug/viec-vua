@@ -1,0 +1,36 @@
+name: Nhắc việc
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # mỗi 5 phút (GitHub có thể chạy trễ vài phút)
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: write   # để tự bật lại lịch chạy, tránh GitHub tắt sau 60 ngày
+concurrency:
+  group: remind
+  cancel-in-progress: false
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Cài thư viện
+        working-directory: scripts
+        run: npm install --no-audit --no-fund --silent
+      - name: Gửi nhắc
+        working-directory: scripts
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: node remind.mjs
+      - name: Giữ lịch chạy luôn bật (mỗi Chủ nhật)
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%u%H)" = "700" ]; then
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/remind.yml/enable" && echo "Đã làm mới lịch chạy"
+          fi
