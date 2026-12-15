@@ -1,5 +1,5 @@
 // Lưu sẵn app để mở được cả khi mất mạng.
-const CACHE = 'vua-viec-v2';
+const CACHE = 'vua-viec-v3';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'sync.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

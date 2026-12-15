@@ -8,6 +8,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--orange)}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
 main{flex:1;padding:0 22px calc(96px + var(--safe-b))}
