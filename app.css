@@ -155,7 +155,7 @@ main{flex:1;padding:0 22px calc(96px + var(--safe-b))}
 .wx span{font-size:10px;color:var(--muted)}
 
 /* thống kê 4 nhóm ở Trang chủ */
-.gstats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line);margin-top:4px}
+.gstats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin-top:10px}
 .gstat{border:none;background:none;padding:10px 0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;color:var(--ink)}
 .gstat:disabled{cursor:default;opacity:1}
 .gstat i{display:block;width:18px;height:3px;margin-bottom:3px}

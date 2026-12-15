@@ -266,9 +266,9 @@ function renderHome() {
       </div>
     </header>
     ${cloud.user ? `<div class="sync ${cloud.sync}"><i></i><b style="font-weight:400">${syncText()}</b> · ${esc(cloud.user.email)} · <button class="link-btn" style="padding:0;min-height:0;font-size:11px" data-act="logout">Đăng xuất</button></div>` : ''}
-    ${statsHtml()}
     <div class="dow"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
     <div class="grid">${cells}</div>
+    ${statsHtml()}
     <div class="sec-head">
       <h2 class="h2">${title}</h2>
       ${state.sel ? '<button class="link-btn" data-act="clearSel">Bỏ chọn ngày</button>' : ''}
