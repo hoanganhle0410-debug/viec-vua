@@ -172,6 +172,7 @@ const HOUSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const CLIP = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>';
 const NOTE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg>';
 const BELL = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>';
+const LUNAR = window.VUA_LUNAR;
 const pill = (lv) => `<span class="pill" style="background:${LEVELS[lv].bg};color:${LEVELS[lv].fg}">${LEVELS[lv].label}</span>`;
 
 const cloud = { on: false, user: null, sync: 'off', msg: '', push: '' };
@@ -246,14 +247,18 @@ function renderHome() {
   const marks = monthMarks(y, m);
   const lead = (new Date(y, m, 1).getDay() + 6) % 7; // T2 đầu tuần
   const nDays = new Date(y, m + 1, 0).getDate();
-  let cells = '';
+  let cells = ''; const hols = [];
   for (let i = 0; i < lead; i++) cells += '<span class="day blank"></span>';
   for (let d = 1; d <= nDays; d++) {
     const s = ymd(new Date(y, m, d));
     const cls = ['day', s === td ? 'today' : '', s < td ? 'past' : '', s === state.sel ? 'sel' : ''].join(' ');
     const ms = [...(marks[s] || [])].slice(0, 3).map((g) => `<i style="background:${groupOf(g).color}"></i>`).join('');
-    cells += `<button class="${cls}" data-day="${s}" aria-label="Ngày ${d}${marks[s] ? ', có việc' : ''}"><span class="n">${d}</span><span class="marks">${ms}</span></button>`;
+    const lu = LUNAR.lunar(y, m + 1, d), hol = LUNAR.holiday(y, m + 1, d, lu);
+    const luTxt = lu.d === 1 || d === 1 ? `${lu.d}/${lu.m}${lu.leap ? 'N' : ''}` : lu.d;
+    if (hol) hols.push({ d, ...hol });
+    cells += `<button class="${cls}${hol ? ' hol' + (hol.official ? ' off' : '') : ''}" data-day="${s}" aria-label="Ngày ${d}, âm lịch ${lu.d} tháng ${lu.m}${hol ? ', ' + hol.name : ''}${marks[s] ? ', có việc' : ''}"><span class="lu${lu.d === 1 ? ' first' : ''}">${luTxt}</span><span class="n">${d}</span>${hol ? `<span class="hl">${hol.short}</span>` : ''}<span class="marks">${ms}</span></button>`;
   }
+  const holHtml = hols.length ? `<div class="hol-legend">${hols.map((h) => `<span><i class="${h.official ? 'off' : ''}"></i>${h.d}/${m + 1} ${esc(h.name)}${h.official ? ' · nghỉ lễ' : ''}</span>`).join('')}</div>` : '';
 
   let list, title;
   const items = datedItems();
@@ -274,6 +279,7 @@ function renderHome() {
     ${cloud.user ? `<div class="sync ${cloud.sync}"><i></i><b style="font-weight:400">${syncText()}</b> · ${esc(cloud.user.email)} · <button class="link-btn" style="padding:0;min-height:0;font-size:11px" data-act="logout">Đăng xuất</button></div>${pushHtml()}` : ''}
     <div class="dow"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
     <div class="grid">${cells}</div>
+    ${holHtml}
     ${statsHtml()}
     <div class="sec-head">
       <h2 class="h2">${title}</h2>

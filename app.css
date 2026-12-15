@@ -27,12 +27,12 @@ main{flex:1;padding:0 22px calc(96px + var(--safe-b))}
 .icon-btn:hover{background:var(--line)}
 .dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
 .dow{font-size:11px;color:var(--gray);padding:12px 0 6px}
-.day{height:46px;border:none;border-top:1px solid var(--line);background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}
+.day{height:60px;position:relative;border:none;border-top:1px solid var(--line);background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}
 .day .n{font-size:15px;line-height:1.3}
 .day.past .n{color:var(--think)}
 .day.today .n{color:var(--orange);font-weight:700;border-bottom:2px solid var(--orange)}
 .day.sel{background:#EFE6D4}
-.day .marks{display:flex;gap:2px;height:3px}
+.day .marks{display:flex;gap:2px;height:3px;position:absolute;bottom:5px}
 .day .marks i{width:10px;height:3px;display:block}
 .day.blank{pointer-events:none}
 
@@ -168,3 +168,20 @@ main{flex:1;padding:0 22px calc(96px + var(--safe-b))}
 .push-note{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;padding-top:4px;flex-wrap:wrap}
 .push-note.on{color:var(--green)}
 .push-note.denied,.push-note.unsupported{color:var(--red)}
+
+/* Âm lịch + ngày lễ */
+.day{justify-content:flex-start;padding-top:12px;gap:1px}
+.day .lu{position:absolute;top:3px;right:4px;font-size:9px;line-height:1;color:var(--muted)}
+.day .lu.first{color:var(--red);font-weight:700}
+.day.past .lu{opacity:.55}
+.day .n{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.day.today .n{border-bottom:none;box-shadow:inset 0 -2px 0 var(--orange);border-radius:0}
+.day.hol .n{border:1px solid var(--red);color:var(--red);border-radius:50%}
+.day.hol.off .n{border-width:1.5px;background:#F3DDD3;font-weight:700}
+.day.hol.today .n{box-shadow:none;border-color:var(--orange);color:var(--orange)}
+.day.hol.past .n{opacity:.6}
+.day .hl{font-size:8px;line-height:1.1;color:var(--red);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip;padding:0 1px;letter-spacing:-.1px}
+.hol-legend{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);padding:8px 0 2px;border-top:1px solid var(--line)}
+.hol-legend span{display:flex;align-items:center;gap:6px}
+.hol-legend i{width:9px;height:9px;border-radius:50%;border:1px solid var(--red);display:block;flex:none}
+.hol-legend i.off{background:#F3DDD3;border-width:1.5px}
