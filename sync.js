@@ -11,7 +11,7 @@ async function start() {
   window.VUA.startCloud();
   const { initializeApp } = await import(`${CDN}/firebase-app.js`);
   const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } = await import(`${CDN}/firebase-auth.js`);
-  const { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch } = await import(`${CDN}/firebase-firestore.js`);
+  const { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, getDoc, deleteDoc, onSnapshot, writeBatch } = await import(`${CDN}/firebase-firestore.js`);
 
   const app = initializeApp(FIREBASE_CONFIG);
   const auth = getAuth(app);
@@ -30,7 +30,7 @@ async function start() {
 
   onAuthStateChanged(auth, async (user) => {
     if (unsub) { unsub(); unsub = null; }
-    if (!user) { S.remote = null; window.VUA.setUser(null); return; }
+    if (!user) { S.remote = null; window.VUA.Files = window.VUA.localFiles; window.VUA.setUser(null); return; }
     const col = collection(db, 'users', user.uid, 'tasks');
 
     // lần đầu đăng nhập: đẩy việc đang lưu trên máy lên
@@ -44,6 +44,14 @@ async function start() {
     S.remote = {
       upsert: (t) => setDoc(doc(col, t.id), clean(t)).catch(console.error),
       remove: (id) => deleteDoc(doc(col, id)).catch(console.error),
+    };
+    // file đính kèm: mỗi file 1 tài liệu riêng (users/{uid}/files/{id}), tối đa ~650KB
+    const fcol = collection(db, 'users', user.uid, 'files');
+    const localF = window.VUA.localFiles;
+    window.VUA.Files = {
+      async put(meta, data) { await setDoc(doc(fcol, meta.id), { ...meta, data, at: Date.now() }); },
+      async get(id) { try { const d = await getDoc(doc(fcol, id)); return d.exists() ? d.data().data : await localF.get(id); } catch (e) { console.error(e); return localF.get(id); } },
+      async del(id) { await deleteDoc(doc(fcol, id)).catch(console.error); },
     };
     unsub = onSnapshot(col, { includeMetadataChanges: true }, (snap) => {
       S.replaceAll(snap.docs.map((d) => ({ ...d.data(), id: d.id, _synced: true })));

@@ -69,7 +69,7 @@
     </label>
 
     <fieldset class="field">
-      <legend>Việc nhỏ</legend>
+      <legend>Việc nhỏ <small style="text-transform:none;letter-spacing:0">(bấm vào để sửa, đặt hạn, đính kèm)</small></legend>
       <ul class="subs-edit" id="subsEdit"></ul>
       <div class="sub-add">
         <label class="sr" for="newSub">Thêm việc nhỏ</label>
@@ -85,6 +85,59 @@
 
     <footer class="sheet-foot">
       <button type="button" id="deleteBtn" class="danger-btn">Xoá việc</button>
+      <button type="submit" class="primary-btn">Lưu</button>
+    </footer>
+  </form>
+</dialog>
+
+
+<dialog id="subEditor" class="sheet">
+  <form id="subForm" method="dialog">
+    <header class="sheet-head">
+      <div><h2 id="subTitle">Việc nhỏ</h2><p id="subParent" class="parent-note"></p></div>
+      <button type="button" class="icon-btn" data-sclose aria-label="Đóng">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <label class="field">
+      <span>Nội dung</span>
+      <input name="text" required maxlength="160" autocomplete="off" placeholder="VD: Chuyển khoản đặt cọc">
+    </label>
+
+    <fieldset class="field">
+      <legend>Mức khẩn</legend>
+      <div class="chips" id="subLevelChips"></div>
+    </fieldset>
+
+    <div class="row2">
+      <label class="field">
+        <span>Hạn (ngày)</span>
+        <input type="date" name="due">
+      </label>
+      <label class="field">
+        <span>Giờ nhắc</span>
+        <input type="time" name="time">
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Ghi chú</span>
+      <textarea name="note" rows="3" placeholder="Thông tin thêm, số điện thoại, giá…"></textarea>
+    </label>
+
+    <fieldset class="field">
+      <legend>Ảnh, tài liệu</legend>
+      <ul class="file-list" id="fileList"></ul>
+      <label class="file-add">
+        <input type="file" id="fileInput" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv">
+        <span>+ Thêm ảnh hoặc tài liệu</span>
+      </label>
+      <small class="hint">Ảnh tự nén nhỏ. Tài liệu tối đa 650KB.</small>
+    </fieldset>
+
+    <footer class="sheet-foot">
+      <button type="button" id="subDeleteBtn" class="danger-btn">Xoá việc nhỏ</button>
       <button type="submit" class="primary-btn">Lưu</button>
     </footer>
   </form>
