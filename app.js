@@ -173,6 +173,8 @@ const CLIP = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke
 const NOTE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg>';
 const BELL = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>';
 const LUNAR = window.VUA_LUNAR;
+// màu chữ theo nhãn (xám nhạt quá thì đậm hơn cho dễ đọc)
+const txtColor = (lv) => (lv ?? 2) === 3 ? '#7A7A79' : LEVELS[lv ?? 2].num;
 const pill = (lv) => `<span class="pill" style="background:${LEVELS[lv].bg};color:${LEVELS[lv].fg}">${LEVELS[lv].label}</span>`;
 
 const cloud = { on: false, user: null, sync: 'off', msg: '', push: '' };
@@ -335,9 +337,9 @@ function subRow(t, s) {
   if (e && !s.done) bits.push(dueText(e, s.time));
   if (late) bits.push(`trễ ${late} ngày`);
   return `<li class="${s.done ? 'is-done' : ''}">
-    <input type="checkbox" data-sub="${t.id}:${s.id}" ${s.done ? 'checked' : ''} aria-label="Xong: ${esc(s.text)}">
+    <input type="checkbox" style="accent-color:${LEVELS[s.level ?? 2].bg}" data-sub="${t.id}:${s.id}" ${s.done ? 'checked' : ''} aria-label="Xong: ${esc(s.text)}">
     <button class="sub-body" data-opensub="${t.id}:${s.id}">
-      <span class="${s.done ? 'done' : ''}">${esc(s.text)}</span>
+      <span class="${s.done ? 'done' : ''}" style="${s.done ? '' : 'color:' + txtColor(s.level)}">${esc(s.text)}</span>
       ${bits.length || s.note || s.files?.length ? `<small style="${late ? 'color:var(--red)' : ''}">${bits.join(' · ')}${s.note ? ' ' + NOTE : ''}${s.files?.length ? ' ' + CLIP + s.files.length : ''}</small>` : ''}
     </button>
     ${s.done ? '' : pill(s.level)}
@@ -358,7 +360,7 @@ function taskRow(t) {
     <div class="task-row">
       <button class="check" style="color:${L.bg}" data-check="${t.id}" aria-label="${t.done ? 'Bỏ đánh dấu xong' : 'Đánh dấu xong'}: ${esc(t.title)}">${CHECK}</button>
       <button class="task-body" data-open="${t.id}">
-        <span class="t">${esc(t.title)}</span>
+        <span class="t" style="${t.done ? '' : 'color:' + txtColor(t.level)}">${esc(t.title)}</span>
         <span class="s" style="${late ? 'color:var(--red)' : ''}">${parts.join(' · ')}</span>
       </button>
       <button class="icon-btn" style="width:32px;height:32px" data-expand="${t.id}" aria-label="${isOpen ? 'Thu gọn' : 'Xem'} việc nhỏ" aria-expanded="${isOpen}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${isOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg></button>
